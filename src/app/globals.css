@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "@heroui/styles"; 
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-on-primary: var(--on-primary);
+
+  --color-role-admin: var(--role-admin);
+  --color-role-admin-bg: var(--role-admin-bg);
+  --color-role-instructor: var(--role-instructor);
+  --color-role-instructor-bg: var(--role-instructor-bg);
+  --color-role-student: var(--role-student);
+  --color-role-student-bg: var(--role-student-bg);
+  --color-role-parent: var(--role-parent);
+  --color-role-parent-bg: var(--role-parent-bg);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+}
+
+:root {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-soft: #EEF2FF;
+  --secondary: #0D9488;
+  --accent: #D97706;
+
+  --canvas: #F8FAFC;
+  --surface: #FFFFFF;
+  --muted: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --on-primary: #FFFFFF;
+
+  --role-admin: #7C3AED;
+  --role-admin-bg: #F5F3FF;
+  --role-instructor: #0369A1;
+  --role-instructor-bg: #E0F2FE;
+  --role-student: #047857;
+  --role-student-bg: #D1FAE5;
+  --role-parent: #B45309;
+  --role-parent-bg: #FEF3C7;
+
+  --success: #16A34A;
+  --success-bg: #DCFCE7;
+  --warning: #D97706;
+  --warning-bg: #FEF3C7;
+  --error: #DC2626;
+  --error-bg: #FEE2E2;
+  --info: #2563EB;
+  --info-bg: #DBEAFE;
+}
+
+.dark {
+  --primary: #6366F1;
+  --primary-hover: #818CF8;
+  --primary-soft: rgba(99, 102, 241, 0.16);
+  --secondary: #14B8A6;
+  --accent: #F59E0B;
+
+  --canvas: #0B1120;
+  --surface: #111827;
+  --muted: #1E293B;
+  --border: #334155;
+  --border-strong: #475569;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --on-primary: #FFFFFF;
+}
