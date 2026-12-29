@@ -13,7 +13,6 @@ import {
   LuAward,
   LuCalendarDays,
   LuClock,
-  LuMapPin,
   LuCheck,
   LuSparkles,
   LuLibrary,
@@ -22,18 +21,28 @@ import {
   LuChevronRight,
   LuRefreshCw,
   LuCircleAlert,
+  LuAtom,
+  LuBriefcaseBusiness,
+  LuFlaskConical,
 } from "react-icons/lu";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-const highlightIcons = [LuAward, LuUsers, LuBookOpen, LuSparkles];
+const highlightIcons = [
+  LuAward,
+  LuUsers,
+  LuBookOpen,
+  LuSparkles,
+];
+
 const statisticIcons = [
   LuGraduationCap,
   LuBookOpen,
   LuUsers,
   LuLibrary,
 ];
+
 const resourceIcons = [
   LuLibrary,
   LuFileText,
@@ -41,14 +50,10 @@ const resourceIcons = [
   LuAward,
 ];
 
-const formatDate = (date) => {
-  if (!date) return "Date not available";
-
-  return new Date(date).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const programIcons = {
+  Atom: LuAtom,
+  BriefcaseBusiness: LuBriefcaseBusiness,
+  BookOpen: LuBookOpen,
 };
 
 const getStatusStyle = (status) => {
@@ -65,6 +70,19 @@ const getStatusStyle = (status) => {
       return "bg-indigo-50 text-indigo-600 border-indigo-100";
   }
 };
+
+const formatDate = (date) => {
+  if (!date) return "Date not available";
+
+  return new Date(date).toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getDetailsHref = (item) =>
+  item?._id ? `/academics/${item._id}` : "/academics";
 
 export default function AcademicsPage() {
   const [academics, setAcademics] = useState(null);
@@ -87,9 +105,11 @@ export default function AcademicsPage() {
 
       const result = await response.json();
 
-      const data = Array.isArray(result?.data)
-        ? result.data[0]
-        : result?.data?.academics || result?.data;
+      const payload = result?.data ?? result;
+
+      const data = Array.isArray(payload)
+        ? payload[0]
+        : payload?.academics ?? payload;
 
       if (!data) {
         throw new Error("Academic information not found.");
@@ -97,7 +117,9 @@ export default function AcademicsPage() {
 
       setAcademics(data);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      setError(
+        err.message || "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -107,12 +129,14 @@ export default function AcademicsPage() {
     fetchAcademics();
   }, []);
 
+  // Loading
   if (loading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 bg-slate-50">
         <div className="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center">
           <LuGraduationCap className="text-3xl text-indigo-600 animate-pulse" />
         </div>
+
         <p className="text-sm font-medium text-slate-500">
           Loading academic information...
         </p>
@@ -120,6 +144,7 @@ export default function AcademicsPage() {
     );
   }
 
+  // Error
   if (error || !academics) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-5 bg-slate-50">
@@ -174,10 +199,12 @@ export default function AcademicsPage() {
 
           <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-28 grid lg:grid-cols-2 gap-14 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 text-indigo-300 text-sm font-semibold mb-7">
-                <LuSparkles />
-                {hero.badge}
-              </div>
+              {hero.badge && (
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 text-indigo-300 text-sm font-semibold mb-7">
+                  <LuSparkles />
+                  {hero.badge}
+                </div>
+              )}
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight">
                 {hero.title}
@@ -190,7 +217,7 @@ export default function AcademicsPage() {
               <div className="flex flex-wrap gap-4 mt-9">
                 {hero.primaryButton && (
                   <Link
-                    href={hero.primaryButton.href}
+                    href={hero.primaryButton.href || "/programs"}
                     className="inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition shadow-lg shadow-indigo-600/20"
                   >
                     {hero.primaryButton.label}
@@ -200,7 +227,7 @@ export default function AcademicsPage() {
 
                 {hero.secondaryButton && (
                   <Link
-                    href={hero.secondaryButton.href}
+                    href={hero.secondaryButton.href || "#calendar"}
                     className="inline-flex items-center gap-3 px-7 py-4 rounded-xl border border-white/20 hover:bg-white/10 font-bold transition"
                   >
                     {hero.secondaryButton.label}
@@ -210,45 +237,46 @@ export default function AcademicsPage() {
               </div>
             </div>
 
-            <div className="relative">
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-indigo-500/30 to-teal-400/20 blur-2xl" />
+            {hero.image && (
+              <div className="relative">
+                <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-indigo-500/30 to-teal-400/20 blur-2xl" />
 
-              <div className="relative h-[320px] sm:h-[420px] rounded-[2rem] overflow-hidden border border-white/10 bg-slate-800">
-                {hero.image && (
+                <div className="relative h-[320px] sm:h-[420px] rounded-[2rem] overflow-hidden border border-white/10 bg-slate-800">
                   <Image
                     src={hero.image}
-                    alt={hero.title}
+                    alt={hero.title || "Academic education"}
                     fill
                     priority
                     unoptimized
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
-                )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/80 via-transparent to-transparent" />
 
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
-                    <LuGraduationCap className="text-2xl text-indigo-300" />
-                    <span className="font-semibold text-sm">
-                      Building Tomorrow's Leaders
-                    </span>
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <div className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+                      <LuGraduationCap className="text-2xl text-indigo-300" />
+                      <span className="font-semibold text-sm">
+                        {hero.badge}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
       )}
 
       {/* STATISTICS */}
       {statistics.length > 0 && (
-        <section className="relative z-10 -mt-1 bg-white">
+        <section className="relative z-10 bg-white">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {statistics.map((item, index) => {
-                const Icon = statisticIcons[index % statisticIcons.length];
+                const Icon =
+                  statisticIcons[index % statisticIcons.length];
 
                 return (
                   <div
@@ -296,13 +324,14 @@ export default function AcademicsPage() {
                   <span className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center">
                     <LuCheck />
                   </span>
-                  Education for a better tomorrow
+                  {overview.highlights?.length || 0} Academic Highlights
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-5">
                 {overview.highlights?.map((item, index) => {
-                  const Icon = highlightIcons[index % highlightIcons.length];
+                  const Icon =
+                    highlightIcons[index % highlightIcons.length];
 
                   return (
                     <div
@@ -358,51 +387,60 @@ export default function AcademicsPage() {
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {programs.items?.map((item) => (
-                <Link
-                  href={item.href || "/programs"}
-                  key={item._id || item.slug}
-                  className="group bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-indigo-300 hover:shadow-xl hover:shadow-indigo-500/10 transition"
-                >
-                  <div className="relative h-56 bg-slate-200 overflow-hidden">
-                    {item.image && (
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        unoptimized
-                        className="object-cover group-hover:scale-105 transition duration-700"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    )}
+              {programs.items?.map((item) => {
+                const Icon =
+                  programIcons[item.icon] || LuGraduationCap;
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 to-transparent" />
+                return (
+                  <Link
+                    href={getDetailsHref(item)}
+                    key={item._id || item.slug}
+                    className="group bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-indigo-300 hover:shadow-xl hover:shadow-indigo-500/10 transition"
+                  >
+                    <div className="relative h-56 bg-slate-200 overflow-hidden">
+                      {item.image && (
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          unoptimized
+                          className="object-cover group-hover:scale-105 transition duration-700"
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                        />
+                      )}
 
-                    <span className="absolute bottom-4 left-5 px-3 py-1.5 rounded-lg bg-white/90 text-indigo-700 text-xs font-bold">
-                      {item.level}
-                    </span>
-                  </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent" />
 
-                  <div className="p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-xl font-bold group-hover:text-indigo-600 transition">
-                        {item.name}
-                      </h3>
+                      <span className="absolute bottom-4 left-5 px-3 py-1.5 rounded-lg bg-white/90 text-indigo-700 text-xs font-bold">
+                        {item.level}
+                      </span>
 
-                      <LuArrowUpRight className="text-xl text-slate-400 group-hover:text-indigo-600 transition" />
+                      <div className="absolute top-4 right-4 w-11 h-11 rounded-xl bg-white/90 text-indigo-600 flex items-center justify-center">
+                        <Icon size={22} />
+                      </div>
                     </div>
 
-                    <p className="text-sm text-slate-500 leading-7 mt-4">
-                      {item.description}
-                    </p>
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-xl font-bold group-hover:text-indigo-600 transition">
+                          {item.name}
+                        </h3>
 
-                    <div className="flex items-center gap-2 text-sm font-medium text-slate-500 mt-6 pt-5 border-t border-slate-100">
-                      <LuClock className="text-indigo-600" />
-                      {item.duration}
+                        <LuArrowUpRight className="text-xl text-slate-400 group-hover:text-indigo-600 transition shrink-0" />
+                      </div>
+
+                      <p className="text-sm text-slate-500 leading-7 mt-4">
+                        {item.description}
+                      </p>
+
+                      <div className="flex items-center gap-2 text-sm font-medium text-slate-500 mt-6 pt-5 border-t border-slate-100">
+                        <LuClock className="text-indigo-600" />
+                        {item.duration}
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -429,7 +467,7 @@ export default function AcademicsPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {departments.items?.map((item) => (
                 <Link
-                  href={item.href || "/departments"}
+                  href={getDetailsHref(item)}
                   key={item._id || item.slug}
                   className="group rounded-2xl overflow-hidden border border-slate-200 hover:border-indigo-300 hover:shadow-xl transition"
                 >
@@ -469,7 +507,10 @@ export default function AcademicsPage() {
 
       {/* ACADEMIC CALENDAR */}
       {academicCalendar && (
-        <section id="calendar" className="py-20 lg:py-28 bg-[#0B1120] text-white">
+        <section
+          id="calendar"
+          className="py-20 lg:py-28 bg-[#0B1120] text-white"
+        >
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="max-w-2xl mb-12">
               <span className="text-indigo-400 font-bold text-sm uppercase tracking-[0.2em]">
@@ -487,21 +528,26 @@ export default function AcademicsPage() {
 
             <div className="grid lg:grid-cols-3 gap-5">
               {academicCalendar.items?.map((item) => (
-                <div
+                <Link
+                  href={getDetailsHref(item)}
                   key={item._id || item.title}
-                  className="p-6 sm:p-7 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition"
+                  className="block p-6 sm:p-7 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-indigo-400/40 transition group"
                 >
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-xs font-bold tracking-wider text-indigo-300 uppercase">
                       {item.category}
                     </span>
 
-                    <span className={`px-3 py-1 rounded-full border text-[10px] font-bold ${getStatusStyle(item.status)}`}>
+                    <span
+                      className={`px-3 py-1 rounded-full border text-[10px] font-bold ${getStatusStyle(
+                        item.status
+                      )}`}
+                    >
                       {item.status}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold mt-6">
+                  <h3 className="text-xl font-bold mt-6 group-hover:text-indigo-300 transition">
                     {item.title}
                   </h3>
 
@@ -510,15 +556,23 @@ export default function AcademicsPage() {
                   </p>
 
                   <div className="flex items-center gap-2 text-sm text-slate-300 mt-6 pt-5 border-t border-white/10">
-                    <LuCalendarDays className="text-indigo-400" />
+                    <LuCalendarDays className="text-indigo-400 shrink-0" />
 
                     <span>
                       {formatDate(item.startDate)}
-                      {item.startDate !== item.endDate &&
+                      {item.startDate &&
+                        item.endDate &&
+                        new Date(item.startDate).getTime() !==
+                          new Date(item.endDate).getTime() &&
                         ` — ${formatDate(item.endDate)}`}
                     </span>
                   </div>
-                </div>
+
+                  <div className="flex items-center gap-2 mt-5 text-sm font-semibold text-indigo-300">
+                    View Details
+                    <LuArrowUpRight />
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -549,12 +603,15 @@ export default function AcademicsPage() {
                       key={item._id || item.title}
                       className="flex gap-4 items-start"
                     >
-                      <div className="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                      <div className="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
                         {index + 1}
                       </div>
 
                       <div>
-                        <h3 className="font-bold">{item.title}</h3>
+                        <h3 className="font-bold">
+                          {item.title}
+                        </h3>
+
                         <p className="text-sm text-slate-500 mt-2 leading-6">
                           {item.description}
                         </p>
@@ -570,18 +627,15 @@ export default function AcademicsPage() {
                 <LuGraduationCap className="text-5xl text-indigo-200 mb-8" />
 
                 <h3 className="text-3xl sm:text-4xl font-extrabold leading-tight relative">
-                  Learning Today,
-                  <br />
-                  Leading Tomorrow.
+                  {examination.title}
                 </h3>
 
                 <p className="text-indigo-100 leading-7 mt-6 relative">
-                  Every assessment is an opportunity to learn, improve and
-                  move one step closer to your academic goals.
+                  {examination.description}
                 </p>
 
                 <div className="mt-9 inline-flex items-center gap-3 font-bold">
-                  Academic Excellence
+                  {examination.methods?.length || 0} Assessment Methods
                   <LuArrowRight />
                 </div>
               </div>
@@ -610,7 +664,8 @@ export default function AcademicsPage() {
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {learningResources.items?.map((item, index) => {
-                const Icon = resourceIcons[index % resourceIcons.length];
+                const Icon =
+                  resourceIcons[index % resourceIcons.length];
 
                 return (
                   <Link
@@ -703,7 +758,7 @@ export default function AcademicsPage() {
                 <div className="flex flex-wrap gap-4 mt-9">
                   {cta.primaryButton && (
                     <Link
-                      href={cta.primaryButton.href}
+                      href={cta.primaryButton.href || "/programs"}
                       className="inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-white text-indigo-700 font-bold hover:bg-indigo-50 transition"
                     >
                       {cta.primaryButton.label}
@@ -713,7 +768,7 @@ export default function AcademicsPage() {
 
                   {cta.secondaryButton && (
                     <Link
-                      href={cta.secondaryButton.href}
+                      href={cta.secondaryButton.href || "/contact"}
                       className="inline-flex items-center gap-3 px-7 py-4 rounded-xl border border-white/30 hover:bg-white/10 font-bold transition"
                     >
                       {cta.secondaryButton.label}
@@ -726,7 +781,6 @@ export default function AcademicsPage() {
           </div>
         </section>
       )}
-
     </main>
   );
 }
